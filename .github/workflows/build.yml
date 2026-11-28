@@ -1,0 +1,44 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    permissions:
+      contents: write   # needed to attach the exe to a GitHub release on tag pushes
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Build FPS-EQ.exe
+        run: dotnet build src/FpsEq/FpsEq.csproj -c Release -nologo
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist/FPS-EQ | Out-Null
+          Copy-Item src/FpsEq/bin/Release/net48/FPS-EQ.exe dist/FPS-EQ/
+          Copy-Item README.md dist/FPS-EQ/
+          Compress-Archive -Path dist/FPS-EQ -DestinationPath dist/FPS-EQ.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FPS-EQ
+          path: dist/FPS-EQ/
+
+      - name: Attach to release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/FPS-EQ.zip
+            dist/FPS-EQ/FPS-EQ.exe
