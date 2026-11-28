@@ -37,7 +37,7 @@ dotnet build src/FpsEq/FpsEq.csproj -c Release
 
 The project targets .NET Framework 4.8 and builds on Windows or Linux with the .NET 8 SDK, using the `Microsoft.NETFramework.ReferenceAssemblies` package. The output is `src/FpsEq/bin/Release/net48/FPS-EQ.exe`, a single file of about 100 KB.
 
-Pushing a tag like `v1.4.0` makes the [Build workflow](.github/workflows/build.yml) attach the exe and zip to a GitHub release.
+Every push to `main` builds the app, and the [Build workflow](.github/workflows/build.yml) publishes a GitHub release for the `<Version>` in `FpsEq.csproj` if that release doesn't exist yet. To ship a new version, bump `<Version>` and merge.
 
 ### Project layout
 

@@ -35,10 +35,41 @@ jobs:
           name: FPS-EQ
           path: dist/FPS-EQ/
 
-      - name: Attach to release
-        if: startsWith(github.ref, 'refs/tags/v')
+      # Every push to main publishes a release for the <Version> in FpsEq.csproj
+      # (once per version), so bumping the version is all it takes to ship.
+      - name: Work out release version
+        id: ver
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if ("${{ github.ref }}".StartsWith("refs/tags/v")) {
+            $tag = "${{ github.ref_name }}"
+          } else {
+            [xml]$proj = Get-Content src/FpsEq/FpsEq.csproj
+            $tag = "v" + ($proj.Project.PropertyGroup | ForEach-Object { $_.Version } | Where-Object { $_ } | Select-Object -First 1)
+          }
+          gh release view $tag --repo "${{ github.repository }}" *> $null
+          $exists = if ($LASTEXITCODE -eq 0) { "true" } else { "false" }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "exists=$exists" >> $env:GITHUB_OUTPUT
+          Write-Host "Release $tag exists: $exists"
+          exit 0
+
+      - name: Publish release
+        if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || steps.ver.outputs.exists == 'false')
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: FPS EQ ${{ steps.ver.outputs.tag }}
+          make_latest: true
+          body: |
+            **Download `FPS-EQ.zip`** (or just `FPS-EQ.exe`), run it, and click **Install everything**.
+            Windows 10/11. The app isn't code-signed: if SmartScreen appears, click *More info > Run anyway*.
+            See the [README](https://github.com/${{ github.repository }}#readme) for features and setup.
+          generate_release_notes: true
           files: |
             dist/FPS-EQ.zip
             dist/FPS-EQ/FPS-EQ.exe
