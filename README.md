@@ -27,8 +27,6 @@ Requires Windows 10 or 11 (64-bit, x86 or ARM64). It uses .NET Framework 4.8, wh
 
 ## Headset balancing
 
-![Headset balancing](docs/headset-balancing.png)
-
 Tick **Balance my headset**, type your headset name, and choose a target. The dashed line on the graph is your headset's raw measured response. The correction sits under whichever preset you pick. **Source...** switches to another squig.link database. Measurements are cached in `%APPDATA%\FPS-EQ\cache`, so the correction keeps working offline.
 
 ## Build from source
